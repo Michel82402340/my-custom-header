@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Sticky Header</title>
+  
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ==========================================
+       RESET & VARIABLES
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --bg-cream: #FAF7EF;
+      --dark-green: #1C3C27;
+      --accent-orange: #D96226;
+      --accent-green: #8CC63F;
+      --text-dark: #1C3C27;
+      --card-bg: #FFFFFF;
+      --header-height: 80px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f4f4;
+    }
+
+    /* ==========================================
+       STICKY HEADER CONTAINER
+       ========================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg-cream);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 100%;
+    }
+
+    .header-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--header-height);
+      position: relative;
+    }
+
+    /* Brand Logo */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dark-green);
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+    }
+
+    .logo i {
+      color: var(--accent-green);
+      font-size: 2rem;
+    }
+
+    /* Right Utility Section (Phone & CTA) */
+    .header-utility {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .phone-number {
+      text-decoration: none;
+      color: var(--dark-green);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .cta-button {
+      background-color: var(--accent-orange);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s ease;
+    }
+
+    .cta-button:hover {
+      background-color: #be501c;
+    }
+
+    /* Hamburger Toggle Button (Mobile) */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      color: var(--dark-green);
+      cursor: pointer;
+    }
+
+    /* ==========================================
+       DESKTOP NAVIGATION
+       ========================================== */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .nav-list {
+      display: flex;
+      list-style: none;
+      height: 100%;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      height: 100%;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .arrow-icon {
+      background-color: var(--accent-green);
+      color: var(--dark-green);
+      font-size: 0.7rem;
+      padding: 3px 4px;
+      border-radius: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    /* Hover & Active/Clicked States for Nav Links */
+    .nav-item:hover .nav-link,
+    .nav-item.is-open .nav-link {
+      background-color: var(--dark-green);
+      color: #ffffff;
+    }
+
+    .nav-item:hover .arrow-icon,
+    .nav-item.is-open .arrow-icon {
+      transform: rotate(180deg);
+    }
+
+    /* ==========================================
+       MEGA MENU DROPDOWN
+       ========================================== */
+    .mega-menu {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      background-color: var(--dark-green);
+      padding: 30px 20px;
+      display: none;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Display on Hover OR when clicked (.is-open) */
+    .nav-item:hover .mega-menu,
+    .nav-item.is-open .mega-menu {
+      display: block;
+    }
+
+    .mega-menu-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    /* Cards Inside Mega Menu */
+    .menu-card {
+      background-color: var(--bg-cream);
+      border-radius: 8px;
+      padding: 25px 20px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    }
+
+    .card-corner-icon {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background-color: var(--accent-green);
+      color: var(--dark-green);
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      color: var(--dark-green);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      color: var(--dark-green);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================
+       RESPONSIVE DESIGN (MOBILE)
+       ========================================== */
+    @media (max-width: 992px) {
+      .header-utility {
+        display: none; /* Hide phone & CTA in mobile header bar */
+      }
+
+      .mobile-menu-btn {
+        display: block; /* Show 3 horizontal lines (hamburger) */
+      }
+
+      .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-cream);
+        flex-direction: column;
+        display: none; /* Hidden until hamburger clicked */
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .main-nav.mobile-active {
+        display: flex;
+      }
+
+      .nav-list {
+        flex-direction: column;
+        width: 100%;
+        height: auto;
+      }
+
+      .nav-item {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-link {
+        width: 100%;
+        justify-content: space-between;
+        padding: 15px 20px;
+        height: auto;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+      }
+
+      /* Mobile Dropdown adjustment */
+      .mega-menu {
+        position: static;
+        transform: none;
+        width: 100%;
+        padding: 15px;
+        box-shadow: none;
+      }
+
+      .mega-menu-grid {
+        grid-template-columns: 1fr; /* Vertical layout on mobile */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-container">
+      
+      <!-- Brand Logo -->
+      <a href="#" class="logo">
+        <i class="fa-solid fa-leaf"></i>
+        <span>Level Green</span>
+      </a>
+
+      <!-- Main Navigation -->
+      <nav class="main-nav" id="mainNav">
+        <ul class="nav-list">
+          
+          <!-- Dropdown Item 1 (About) -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span>About</span>
+              <span class="arrow-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </a>
+            
+            <!-- Mega Menu Container -->
+            <div class="mega-menu">
+              <div class="mega-menu-grid">
+                
+                <a href="#" class="menu-card">
+                  <span class="card-corner-icon"><i class="fa-solid fa-arrow-right"></i></span>
+                  <div class="card-icon"><i class="fa-solid fa-users-gear"></i></div>
+                  <div class="card-title">About Us</div>
+                </a>
+
+                <a href="#" class="menu-card">
+                  <span class="card-corner-icon"><i class="fa-solid fa-arrow-right"></i></span>
+                  <div class="card-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                  <div class="card-title">Service Area</div>
+                </a>
+
+                <a href="#" class="menu-card">
+                  <span class="card-corner-icon"><i class="fa-solid fa-people-group"></i></span>
+                  <div class="card-icon"><i class="fa-solid fa-user-tie"></i></div>
+                  <div class="card-title">Meet Our Team</div>
+                </a>
+
+                <a href="#" class="menu-card">
+                  <span class="card-corner-icon"><i class="fa-solid fa-arrow-right"></i></span>
+                  <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+                  <div class="card-title">Learning Center</div>
+                </a>
+
+              </div>
+            </div>
+          </li>
+
+          <!-- Dropdown Item 2 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span>Who We Serve</span>
+              <span class="arrow-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </a>
+          </li>
+
+          <!-- Dropdown Item 3 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span>Careers</span>
+              <span class="arrow-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </a>
+          </li>
+
+          <!-- Dropdown Item 4 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span>Services</span>
+              <span class="arrow-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </a>
+          </li>
+
+          <!-- Dropdown Item 5 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span>Our Work</span>
+              <span class="arrow-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </a>
+          </li>
+
+        </ul>
+      </nav>
+
+      <!-- Header Utilities -->
+      <div class="header-utility">
+        <a href="tel:2025440968" class="phone-number">(202) 544-0968</a>
+        <a href="#" class="cta-button">Request Consultation</a>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- JavaScript Behavior -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navItems = document.querySelectorAll('.nav-item');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+
+      // 1. CLICK TO STAY OPEN BEHAVIOR
+      navItems.forEach(item => {
+        const link = item.querySelector('.nav-link');
+        
+        if (link) {
+          link.addEventListener('click', (e) => {
+            // Check if item has dropdown
+            if (item.querySelector('.mega-menu')) {
+              e.preventDefault(); // Stop default navigation for dropdown triggers
+              
+              // Close other open menus
+              navItems.forEach(otherItem => {
+                if (otherItem !== item) otherItem.classList.remove('is-open');
+              });
+
+              // Toggle active persistent state
+              item.classList.toggle('is-open');
+            }
+          });
+        }
+      });
+
+      // Close menu if user clicks outside of header
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.site-header')) {
+          navItems.forEach(item => item.classList.remove('is-open'));
+        }
+      });
+
+      // 2. MOBILE HAMBURGER TOGGLE
+      mobileMenuBtn.addEventListener('click', () => {
+        mainNav.classList.toggle('mobile-active');
+        const icon = mobileMenuBtn.querySelector('i');
+        
+        if (mainNav.classList.contains('mobile-active')) {
+          icon.classList.remove('fa-bars');
+          icon.classList.add('fa-xmark');
+        } else {
+          icon.classList.remove('fa-xmark');
+          icon.classList.add('fa-bars');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
